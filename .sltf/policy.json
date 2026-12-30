@@ -13,53 +13,204 @@
     "hard": "A git revert cannot restore the state: data delete, schema change, publish or release, outside send, change of the gate."
   },
   "protected_paths": [
-    {"glob": ".sltf/policy.json", "reason": "SLTF itself: the policy of the gate"},
-    {"glob": ".sltf/nodes/**", "reason": "SLTF itself: the node files"},
-    {"glob": ".sltf/hooks/**", "reason": "SLTF itself: the guard hook"},
-    {"glob": "slfw/**", "reason": "slfw itself: the package"},
-    {"glob": "csi/**", "reason": "slfw itself: the slfw command"},
-    {"glob": "bases/**", "reason": "slfw itself: the bases"},
-    {"glob": "decisions.md", "reason": "slfw itself: the decisions"},
-    {"glob": ".github/**", "reason": "CI and release workflows"},
-    {"glob": ".gitlab-ci.yml", "reason": "CI"},
-    {"glob": "**/.env*", "reason": "secrets"},
-    {"glob": "**/*.pem", "reason": "secrets"},
-    {"glob": "**/*.key", "reason": "secrets"},
-    {"glob": "**/*secret*", "reason": "secrets"},
-    {"glob": "**/migrations/**", "reason": "schema change"},
-    {"glob": "**/*.sql", "reason": "schema or data change"},
-    {"glob": "pyproject.toml", "reason": "dependencies and release data"},
-    {"glob": "setup.py", "reason": "dependencies and release data"},
-    {"glob": "setup.cfg", "reason": "dependencies and release data"},
-    {"glob": "requirements*.txt", "reason": "dependencies"},
-    {"glob": "uv.lock", "reason": "dependencies"},
-    {"glob": "package.json", "reason": "dependencies and release data"},
-    {"glob": "package-lock.json", "reason": "dependencies"},
-    {"glob": "LICENSE*", "reason": "legal text"}
+    {
+      "glob": "Cargo.toml",
+      "reason": "dependencies and release data"
+    },
+    {
+      "glob": "**/Cargo.toml",
+      "reason": "dependencies of a crate"
+    },
+    {
+      "glob": "Cargo.lock",
+      "reason": "dependencies"
+    },
+    {
+      "glob": "deny.toml",
+      "reason": "dependency policy"
+    },
+    {
+      "glob": "primeline/tools/**",
+      "reason": "primeLine itself: the launcher and the update tool"
+    },
+    {
+      "glob": "scripts/release/**",
+      "reason": "release scripts"
+    },
+    {
+      "glob": "packaging/**",
+      "reason": "release packaging"
+    },
+    {
+      "glob": ".sltf/policy.json",
+      "reason": "SLTF itself: the policy of the gate"
+    },
+    {
+      "glob": ".sltf/nodes/**",
+      "reason": "SLTF itself: the node files"
+    },
+    {
+      "glob": ".sltf/hooks/**",
+      "reason": "SLTF itself: the guard hook"
+    },
+    {
+      "glob": "slfw/**",
+      "reason": "slfw itself: the package"
+    },
+    {
+      "glob": "csi/**",
+      "reason": "slfw itself: the slfw command"
+    },
+    {
+      "glob": "bases/**",
+      "reason": "slfw itself: the bases"
+    },
+    {
+      "glob": "decisions.md",
+      "reason": "slfw itself: the decisions"
+    },
+    {
+      "glob": ".github/**",
+      "reason": "CI and release workflows"
+    },
+    {
+      "glob": ".gitlab-ci.yml",
+      "reason": "CI"
+    },
+    {
+      "glob": "**/.env*",
+      "reason": "secrets"
+    },
+    {
+      "glob": "**/*.pem",
+      "reason": "secrets"
+    },
+    {
+      "glob": "**/*.key",
+      "reason": "secrets"
+    },
+    {
+      "glob": "**/*secret*",
+      "reason": "secrets"
+    },
+    {
+      "glob": "**/migrations/**",
+      "reason": "schema change"
+    },
+    {
+      "glob": "**/*.sql",
+      "reason": "schema or data change"
+    },
+    {
+      "glob": "pyproject.toml",
+      "reason": "dependencies and release data"
+    },
+    {
+      "glob": "setup.py",
+      "reason": "dependencies and release data"
+    },
+    {
+      "glob": "setup.cfg",
+      "reason": "dependencies and release data"
+    },
+    {
+      "glob": "requirements*.txt",
+      "reason": "dependencies"
+    },
+    {
+      "glob": "uv.lock",
+      "reason": "dependencies"
+    },
+    {
+      "glob": "package.json",
+      "reason": "dependencies and release data"
+    },
+    {
+      "glob": "package-lock.json",
+      "reason": "dependencies"
+    },
+    {
+      "glob": "LICENSE*",
+      "reason": "legal text"
+    }
   ],
-  "sandbox_when": {"importance": ["high"], "undo": ["hard"]},
+  "sandbox_when": {
+    "importance": [
+      "high"
+    ],
+    "undo": [
+      "hard"
+    ]
+  },
   "size_limits": {
-    "S": {"max_source_files": 2, "max_changed_lines": 150},
-    "M": {"max_source_files": 8, "max_changed_lines": 800, "max_top_dirs": 1}
+    "S": {
+      "max_source_files": 2,
+      "max_changed_lines": 150
+    },
+    "M": {
+      "max_source_files": 8,
+      "max_changed_lines": 800,
+      "max_top_dirs": 1
+    }
   },
   "guards": {
-    "S": {"cost_usd": 5.0, "minutes": 45},
-    "M": {"cost_usd": 15.0, "minutes": 120},
-    "L": {"cost_usd": 50.0, "minutes": 180}
+    "S": {
+      "cost_usd": 5.0,
+      "minutes": 45
+    },
+    "M": {
+      "cost_usd": 15.0,
+      "minutes": 120
+    },
+    "L": {
+      "cost_usd": 50.0,
+      "minutes": 180
+    }
   },
-  "route_test": {"min_cases": 20, "min_exact": 0.9, "max_under_routes": 0},
-  "test_command_default": "{python} -B -m unittest discover -s tests -v",
+  "route_test": {
+    "min_cases": 20,
+    "min_exact": 0.9,
+    "max_under_routes": 0
+  },
+  "test_command_default": "CARGO_TARGET_DIR=$HOME/work/primeLine/target systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=1G cargo test --workspace --locked -j 2",
   "claude_command": "",
   "bash_runners_extra": [],
   "nodes": {
-    "sltf-spec-writer": {"model": "sonnet", "budget_usd": 2.0},
-    "sltf-tester": {"model": "sonnet", "budget_usd": 2.0},
-    "sltf-writer": {"model": "sonnet", "budget_usd": 3.0},
-    "sltf-verifier": {"model": "sonnet", "budget_usd": 2.0},
-    "sltf-stuck": {"model": "sonnet", "budget_usd": 1.0},
-    "sltf-builder": {"model": "sonnet", "budget_usd": 3.0},
-    "sltf-lane": {"model": "sonnet", "budget_usd": 4.0},
-    "sltf-reviewer": {"model": "sonnet", "budget_usd": 2.0},
-    "sltf-approver": {"model": "haiku", "budget_usd": 0.5}
+    "sltf-spec-writer": {
+      "model": "sonnet",
+      "budget_usd": 2.0
+    },
+    "sltf-tester": {
+      "model": "sonnet",
+      "budget_usd": 2.0
+    },
+    "sltf-writer": {
+      "model": "sonnet",
+      "budget_usd": 3.0
+    },
+    "sltf-verifier": {
+      "model": "sonnet",
+      "budget_usd": 2.0
+    },
+    "sltf-stuck": {
+      "model": "sonnet",
+      "budget_usd": 1.0
+    },
+    "sltf-builder": {
+      "model": "sonnet",
+      "budget_usd": 3.0
+    },
+    "sltf-lane": {
+      "model": "sonnet",
+      "budget_usd": 4.0
+    },
+    "sltf-reviewer": {
+      "model": "sonnet",
+      "budget_usd": 2.0
+    },
+    "sltf-approver": {
+      "model": "haiku",
+      "budget_usd": 0.5
+    }
   }
 }
