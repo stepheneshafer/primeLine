@@ -212,5 +212,6 @@
       "model": "haiku",
       "budget_usd": 0.5
     }
-  }
+  },
+  "suite_timeout_s": 3600
 }
