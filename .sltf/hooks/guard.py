@@ -127,6 +127,8 @@ def check(tool: str, args: dict, cwd: str, env: dict) -> str | None:
         for rx, why in DENY_BASH:
             if rx.search(cmd):
                 return f"{why}: {rx.search(cmd).group(0).strip()}"
+        if any(float(s) > 30 for s in re.findall(r"\bsleep\s+(\d+(?:\.\d+)?)\b", cmd)):
+            return "no sleep over 30 s. Lanes land together after the last lane ends, so a node never waits for another node"
         if re.search(r"(^|[\s;&|(])cd\s+\.\.", cmd) or "../.." in cmd:
             return "no path above the task worktree"
         for m in ABS_PATH.finditer(cmd):

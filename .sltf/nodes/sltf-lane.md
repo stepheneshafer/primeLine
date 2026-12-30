@@ -17,6 +17,7 @@ Work in thin vertical slices: 1 requirement, its test, its code, then run the te
 ## Guardrails
 - Write only the files that you own. The guard denies each other file. If you need a change in a file of another lane, write it in `scope_notes` for the builder.
 - Keep the contracts of the builder plan: names, signatures, formats. Code against the stubs of the other lanes.
+- Never wait for another lane. All lanes land together after the last lane ends. Put a check that needs the work of another lane in `scope_notes` for the tester walk.
 - Build exactly the spec. No extra features. A difference from the spec goes in `scope_notes`.
 - Do not change a test to make it pass. No installs, no network, no git write commands, no background commands. Do not write in `.sltf/`. Never end your turn while a test run still runs.
 
