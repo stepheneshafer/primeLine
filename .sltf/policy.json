@@ -155,15 +155,12 @@
   },
   "guards": {
     "S": {
-      "cost_usd": 5.0,
       "minutes": 45
     },
     "M": {
-      "cost_usd": 15.0,
       "minutes": 120
     },
     "L": {
-      "cost_usd": 50.0,
       "minutes": 180
     }
   },
@@ -179,40 +176,31 @@
   ],
   "nodes": {
     "sltf-spec-writer": {
-      "model": "sonnet",
-      "budget_usd": 2.0
+      "model": "sonnet"
     },
     "sltf-tester": {
-      "model": "sonnet",
-      "budget_usd": 2.0
+      "model": "sonnet"
     },
     "sltf-writer": {
-      "model": "sonnet",
-      "budget_usd": 3.0
+      "model": "sonnet"
     },
     "sltf-verifier": {
-      "model": "sonnet",
-      "budget_usd": 2.0
+      "model": "sonnet"
     },
     "sltf-stuck": {
-      "model": "sonnet",
-      "budget_usd": 1.0
+      "model": "sonnet"
     },
     "sltf-builder": {
-      "model": "sonnet",
-      "budget_usd": 3.0
+      "model": "sonnet"
     },
     "sltf-lane": {
-      "model": "sonnet",
-      "budget_usd": 4.0
+      "model": "sonnet"
     },
     "sltf-reviewer": {
-      "model": "sonnet",
-      "budget_usd": 2.0
+      "model": "sonnet"
     },
     "sltf-approver": {
-      "model": "haiku",
-      "budget_usd": 0.5
+      "model": "haiku"
     }
   },
   "suite_timeout_s": 3600
