@@ -7,16 +7,19 @@ SLTF request record: `.sltf/requests/inline_mcq.md` (local, not in git). Kind fe
 
 ## Change
 
-Inference from the name: the agent asks the user multiple-choice questions inline in the primeLine TUI, the user answers with the keyboard, and the answer returns to the agent.
+Stephen answered the meaning and scope in owner-questions-13 (261230, worktree `pl_inlineMCQ`): Q1 A, Q2 A, Q3 B with a note, Q4 A with a note, Q5 a note only, all defaults approved.
+The agent at depth 0 asks the user 1 to 5 multiple-choice questions in 1 inline form in the chat view, after the model of the Claude Code tool AskUserQuestion.
 The requirements of the request record:
 
-- An agent can ask the user 1 multiple-choice question from the Python REPL, with a question text and 2 or more options, and the call waits for the answer and returns the chosen option.
-- The TUI shows the question and its options inline in the chat view. The user picks with the arrow keys or the option number and submits with Enter. The user can add a free-text note to the answer.
-- A question can allow 1 option or more than 1 option.
-- With no TUI (headless -p mode or a subagent with no user), the call returns an error at once and does not wait.
-- The question and the answer stay in the session transcript, so a resumed session shows them.
+- `await ask.question(questions)` in the Python REPL, a new skill `ask`: 1 to 5 questions, each with a text, a header of at most 12 characters, 2 to 4 options, a flag `multi_select`, and an optional recommended option.
+- 1 inline form for all questions: arrow keys or option number, Space toggles in multi-select, 1 Enter submits the form. The recommended option shows in bold.
+- Each question has an "Other" row for a free-text answer, and each answer can carry a note.
+- The call returns the chosen labels, the Other text, and the note for each question. Esc returns "cancelled". No timeout.
+- The call is async and does not hold the kernel: the agent can work on the recommended options while the user answers.
+- Subagents cannot use the tool. In a subagent or in headless `-p` mode, the call fails at once.
+- The questions and the answers stay in the session transcript.
 
-Stephen corrects the request record, then confirms it in a terminal: `sltf request confirm inline_mcq`.
+Stephen confirms the request record in a terminal: `sltf request confirm inline_mcq`.
 
 ## Test
 
