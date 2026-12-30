@@ -1,0 +1,4 @@
+#!/bin/sh
+# SLTF gate as a real boundary. Copy this file to `hooks/pre-receive` of the remote (bare) repository
+# and make it executable. The remote needs the `sltf` command on PATH. See the README, "Switch the gate".
+exec sltf pre-receive

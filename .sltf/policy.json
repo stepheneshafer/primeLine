@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "mode": "observe",
+  "mode_note": "observe: the gate prints its decision and merges nothing. enforce: `sltf run` merges a task that the gate passes (G1 or an approval of Stephen). Read the README section `Switch the gate` before you change this key.",
+  "importance_classes": {
+    "low": "An internal tool or a test. A wrong result is seen at once and harms no deliverable.",
+    "medium": "The software is used in engineering work. A wrong result is seen and fixed before it reaches a deliverable.",
+    "high": "A wrong result can pass unseen into a deliverable, or the change touches data, security, or money."
+  },
+  "undo_classes": {
+    "easy": "A revert of 1 merge commit restores the full state.",
+    "medium": "A revert restores the code, and 1 manual step restores the rest (reinstall, new config, new output files).",
+    "hard": "A git revert cannot restore the state: data delete, schema change, publish or release, outside send, change of the gate."
+  },
+  "protected_paths": [
+    {"glob": ".sltf/policy.json", "reason": "SLTF itself: the policy of the gate"},
+    {"glob": ".sltf/nodes/**", "reason": "SLTF itself: the node files"},
+    {"glob": ".sltf/hooks/**", "reason": "SLTF itself: the guard hook"},
+    {"glob": "slfw/**", "reason": "slfw itself: the package"},
+    {"glob": "csi/**", "reason": "slfw itself: the slfw command"},
+    {"glob": "bases/**", "reason": "slfw itself: the bases"},
+    {"glob": "decisions.md", "reason": "slfw itself: the decisions"},
+    {"glob": ".github/**", "reason": "CI and release workflows"},
+    {"glob": ".gitlab-ci.yml", "reason": "CI"},
+    {"glob": "**/.env*", "reason": "secrets"},
+    {"glob": "**/*.pem", "reason": "secrets"},
+    {"glob": "**/*.key", "reason": "secrets"},
+    {"glob": "**/*secret*", "reason": "secrets"},
+    {"glob": "**/migrations/**", "reason": "schema change"},
+    {"glob": "**/*.sql", "reason": "schema or data change"},
+    {"glob": "pyproject.toml", "reason": "dependencies and release data"},
+    {"glob": "setup.py", "reason": "dependencies and release data"},
+    {"glob": "setup.cfg", "reason": "dependencies and release data"},
+    {"glob": "requirements*.txt", "reason": "dependencies"},
+    {"glob": "uv.lock", "reason": "dependencies"},
+    {"glob": "package.json", "reason": "dependencies and release data"},
+    {"glob": "package-lock.json", "reason": "dependencies"},
+    {"glob": "LICENSE*", "reason": "legal text"}
+  ],
+  "sandbox_when": {"importance": ["high"], "undo": ["hard"]},
+  "size_limits": {
+    "S": {"max_source_files": 2, "max_changed_lines": 150},
+    "M": {"max_source_files": 8, "max_changed_lines": 800, "max_top_dirs": 1}
+  },
+  "guards": {
+    "S": {"cost_usd": 5.0, "minutes": 45},
+    "M": {"cost_usd": 15.0, "minutes": 120},
+    "L": {"cost_usd": 50.0, "minutes": 180}
+  },
+  "route_test": {"min_cases": 20, "min_exact": 0.9, "max_under_routes": 0},
+  "test_command_default": "{python} -B -m unittest discover -s tests -v",
+  "claude_command": "",
+  "bash_runners_extra": [],
+  "nodes": {
+    "sltf-spec-writer": {"model": "sonnet", "budget_usd": 2.0},
+    "sltf-tester": {"model": "sonnet", "budget_usd": 2.0},
+    "sltf-writer": {"model": "sonnet", "budget_usd": 3.0},
+    "sltf-verifier": {"model": "sonnet", "budget_usd": 2.0},
+    "sltf-stuck": {"model": "sonnet", "budget_usd": 1.0},
+    "sltf-builder": {"model": "sonnet", "budget_usd": 3.0},
+    "sltf-lane": {"model": "sonnet", "budget_usd": 4.0},
+    "sltf-reviewer": {"model": "sonnet", "budget_usd": 2.0},
+    "sltf-approver": {"model": "haiku", "budget_usd": 0.5}
+  }
+}

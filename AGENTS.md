@@ -124,3 +124,4 @@ Layering rules:
 ## References
 
 - Cursor Bugbot's PR review rules (`.cursor/BUGBOT.md`) mirror the standards in this file - update both whenever either changes.
+- SLTF builds the software of this project. Write a request with `sltf request new`, run it with `sltf run`, and read `.sltf/policy.json` for the rules. No task changes `.sltf/policy.json`, `.sltf/nodes/`, or `.sltf/hooks/` without an ask to Stephen.
