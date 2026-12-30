@@ -173,7 +173,7 @@
     "max_under_routes": 0
   },
   "test_command_default": "CARGO_TARGET_DIR=$HOME/work/primeLine/target systemd-run --user --scope -q -p MemoryMax=4G -p MemorySwapMax=1G cargo test --workspace --locked -j 2",
-  "claude_command": "",
+  "claude_command": "/home/buddy/work/primeLine/primeline/tools/claude-node",
   "bash_runners_extra": [],
   "nodes": {
     "sltf-spec-writer": {

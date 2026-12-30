@@ -1,0 +1,6 @@
+#!/bin/sh
+# claude-node - the Claude Code command of the SLTF nodes of primeLine (key claude_command in .sltf/policy.json).
+# Linux Claude Code with its own config folder, so a node loads no global CLAUDE.md and no ~/.claude settings.
+# Login once: CLAUDE_CONFIG_DIR=$HOME/.primeline/claude-config claude auth login
+export CLAUDE_CONFIG_DIR="$HOME/.primeline/claude-config"
+exec "$HOME/.local/bin/claude" "$@"
