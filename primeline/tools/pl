@@ -1,0 +1,24 @@
+#!/bin/sh
+# pl - launcher for primeLine, the Prime Agent fork.
+# Source ~/work/primeLine (branch primeline, GitHub stepheneshafer/primeLine). This file: primeline/tools/pl.
+# Payload ~/.local/share/primeline. Update: `pl update` (~/.primeline/bin/pl-update).
+#
+# Shared with prime-agent: ~/.prime/agent (login, settings, memories, AGENTS.md, skills, MCP).
+# Own to primeLine: sessions, kernel venv, and daemon. The session dir also tells the
+# Orca resume shim (C:\Users\buddy\.local\bin\prime-agent.cmd) to resume with pl.
+for v in $(env | sed -n 's/^\(PRIME_AGENT_INTERNAL_[A-Z0-9_]*\|PRIME_AGENT_KERNEL_[A-Z0-9_]*\|RLM_[A-Z0-9_]*\)=.*/\1/p'); do
+  unset "$v"
+done
+export PRIME_AGENT_CODING_AGENT_DIR="$HOME/.prime/agent"
+export PRIME_AGENT_SESSION_DIR="$HOME/.primeline/sessions"
+export PRIME_AGENT_KERNEL_VENV="$HOME/.primeline/kernel-venv"
+export PRIME_AGENT_DAEMON_SOCKET="${TMPDIR:-/tmp}/primeline-$(id -u)/daemon.sock"
+# The built-in updater installs upstream prime-agent into ~/.local and stops its daemon.
+# Turn off its update check, and send a TUI /update to an address that refuses it.
+export PI_SKIP_VERSION_CHECK=1
+export PRIME_AGENT_RUST_INSTALLER_URL="https://127.0.0.1:9/primeline-use-pl-update"
+if [ "${1:-}" = "update" ]; then
+  shift
+  exec "$HOME/.primeline/bin/pl-update" "$@"
+fi
+exec "$HOME/.local/share/primeline/prime-agent" "$@"

@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""pl-update: build primeLine from ~/work/primeLine and install it to ~/.local/share/primeline.
+
+The branch `primeline` holds the own commits of primeLine on top of the upstream stable tags (vX.Y.Z),
+the same release line that `prime-agent update` installs. An update merges the latest tag into `primeline`.
+Runs as `pl update [--force]`.
+Never pushes, never touches ~/.local/share/prime-agent.
+"""
+import os, re, shutil, subprocess, sys, argparse
+from pathlib import Path
+
+HOME = Path.home()
+REPO = HOME / "work/primeLine"
+DEST = HOME / ".local/share/primeline"
+CARGO = HOME / ".cargo/bin"
+TARGET = "x86_64-unknown-linux-gnu"
+ENV = {**os.environ, "GIT_USE_LINUX": "1", "PATH": f"{CARGO}:{os.environ['PATH']}"}
+
+
+def run(*cmd, **kw):
+    print("+", " ".join(map(str, cmd)), flush=True)
+    return subprocess.run(cmd, cwd=REPO, env=ENV, check=True, text=True, **kw)
+
+
+def out(*cmd):
+    return subprocess.run(cmd, cwd=REPO, env=ENV, check=True, text=True, capture_output=True).stdout.strip()
+
+
+def latest_stable_tag():
+    tags = [t for t in out("git", "tag", "--list", "v*").split() if re.fullmatch(r"v\d+\.\d+\.\d+", t)]
+    return max(tags, key=lambda t: tuple(map(int, t[1:].split("."))))
+
+
+def build():
+    cmd = ["systemd-run", "--user", "--scope", "-q", "-p", "MemoryMax=4G", "-p", "MemorySwapMax=1G",
+           "cargo", "build", "--release", "--locked", "-p", "pa-cli", "--bin", "prime-agent"]
+    for jobs in ("2", "1"):
+        if subprocess.run([*cmd, "-j", jobs], cwd=REPO, env=ENV).returncode == 0:
+            return
+        print(f"pl-update: build with -j {jobs} failed (exit 137/143 = memory cap)", flush=True)
+    sys.exit("pl-update: build failed")
+
+
+def stage(version, sha, stamped):
+    sys.path.insert(0, str(REPO / "scripts/release"))
+    import assemble_artifacts as aa
+    # cargo-about is not installed locally; the upstream release tarball carries the real notices.
+    aa.write_third_party_notices = lambda root, target, path: path.write_text(
+        "Third-party notices: see THIRD-PARTY-NOTICES.txt in the upstream prime-agent release.\n")
+    new = DEST.with_name("primeline.new")
+    if new.exists():
+        shutil.rmtree(new)
+    new.mkdir(parents=True)
+    args = argparse.Namespace(repo_root=REPO, target=TARGET, version=version, runtime_dir=None, sha=sha,
+                              binary=REPO / "target/release/dist/prime-agent",
+                              catalog_assets=str(REPO / "target/catalog-assets"))
+    aa.stage_tree(new, args, aa.continuous_version(version, sha) if stamped else None)
+    old = DEST.with_name("primeline.old")
+    if old.exists():
+        shutil.rmtree(old)
+    if DEST.exists():
+        DEST.rename(old)
+    new.rename(DEST)
+
+
+def main():
+    p = argparse.ArgumentParser(prog="pl update")
+    p.add_argument("--force", action="store_true", help="rebuild even if already current")
+    a = p.parse_args()
+    run("git", "fetch", "--quiet", "--tags", "upstream")
+    if out("git", "branch", "--show-current") != "primeline":
+        sys.exit("pl-update: ~/work/primeLine is not on branch 'primeline'; switch to it first")
+    if out("git", "status", "--porcelain", "--untracked-files=no"):
+        sys.exit("pl-update: ~/work/primeLine has uncommitted changes")
+    tag = latest_stable_tag()
+    before = out("git", "rev-parse", "HEAD")
+    if subprocess.run(["git", "merge-base", "--is-ancestor", tag, "HEAD"], cwd=REPO, env=ENV).returncode:
+        try:
+            run("git", "merge", "--no-edit", "-m", f"primeline: merge upstream {tag}", tag)
+        except subprocess.CalledProcessError:
+            sys.exit(f"pl-update: the merge of {tag} has conflicts. Resolve them, commit, and run `pl update` again")
+    sha = out("git", "rev-parse", "HEAD")
+    version = re.search(r'^version\s*=\s*"([^"]+)"', (REPO / "Cargo.toml").read_text(), re.M)[1]
+    stamped = sha != out("git", "rev-list", "-n", "1", tag)
+    if sha == before and DEST.exists() and not a.force:
+        print(f"pl-update: already at {tag} ({sha[:9]}); use --force to rebuild")
+        return
+    build()
+    run("python3", "scripts/release/split_debug.py", "--binary", "target/release/prime-agent",
+        "--shipped", "target/release/dist/prime-agent", "--out", "target/release/dist",
+        "--version", version, "--target", TARGET)
+    run("python3", "scripts/release/bundle_catalog.py", "generate", "--network", "--out", "target/catalog-assets",
+        stdout=subprocess.DEVNULL)
+    stage(version, sha, stamped)
+    print(f"pl-update: installed {subprocess.run([str(DEST / 'prime-agent'), '--version'], capture_output=True, text=True).stdout.strip()}")
+    print("pl-update: a running pl daemon keeps the old build until it is idle; `pl shutdown --force` restarts it now")
+
+
+if __name__ == "__main__":
+    main()
