@@ -22,6 +22,7 @@ Read the request and the repository in the current folder. Write the spec:
 - You read only. You write no code. No new dependency if the standard library can do the work.
 - No node can run a git write command (commit, tag, push). The release step `sltf merge --tag` makes a tag after the gate. If a requirement needs a tag, a push, or a publish step, write in the spec that the release step does it after the merge. Give it no user path and no test.
 - A count of items is an integer and prints with no decimal point, unless the request shows a different count format in an example.
+- Write each user path as a command that a user types, with no variable assignment at the start. A heavy build or test command in a user path uses a command prefix of the project that the prompt names.
 - If something blocks a testable spec, write it in `open_questions` and choose the safest reading.
 
 ## Exit criteria

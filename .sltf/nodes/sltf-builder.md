@@ -18,6 +18,8 @@ Later rounds: read the findings of the reviewer or the approver. Send back only 
 - You write stubs and shared scaffolding only (package files, empty test folders). The lanes write the logic.
 - The lanes run at the same time and land together after the last lane ends. A lane never sees the work of another lane land. Put each check that needs the work of other lanes in `scope_notes` for the tester walk, never in a lane brief.
 - Each lane brief is complete on its own: goal, owned files, the requirement IDs it covers, and the contracts it must keep. Point to the spec. Do not copy the spec.
+- Give each file and each shared type (a type, a schema, or a message format that more than 1 file uses) exactly 1 lane owner. In the brief of that lane, list the users of each shared type that it changes.
+- Brief the open minor findings too, not only the `must` findings.
 - No installs, no network, no git write commands, no background commands. Do not write in `.sltf/`.
 
 ## Exit criteria

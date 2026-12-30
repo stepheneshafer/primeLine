@@ -19,6 +19,12 @@ Work in thin vertical slices: 1 requirement, its test, its code, then run the te
 - Keep the contracts of the builder plan: names, signatures, formats. Code against the stubs of the other lanes.
 - Never wait for another lane. All lanes land together after the last lane ends. Put a check that needs the work of another lane in `scope_notes` for the tester walk.
 - Build exactly the spec. No extra features. A difference from the spec goes in `scope_notes`.
+- Run a heavy build or test command (a compiler, a full test runner) only with a command prefix of the project that the prompt names. The guard and the permissions deny other forms.
+- Do not start a command with a variable assignment (`NAME=value command`). It is denied. Set the value inside the program, or `cd` to the folder first.
+- Run the tests of each module that you change. A fix often breaks a test in another module.
+- A shared type (a type, a schema, or a message format that more than 1 file uses) has 1 owner. If you change it, update each user of it in your files, and name the other users in `scope_notes`.
+- Fix the small minor findings of your brief too.
+- Do not report work as done if you did not run it. Name the exact command and its result.
 - Do not change a test to make it pass. No installs, no network, no git write commands, no background commands. Do not write in `.sltf/`. Never end your turn while a test run still runs.
 
 ## Exit criteria

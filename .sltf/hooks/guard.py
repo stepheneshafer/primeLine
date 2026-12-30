@@ -8,6 +8,8 @@ The orchestrator sets these environment variables for each node:
 - SLTF_LOCKED: the globs of files that the node cannot write, separated by "|" (the red tests, for the writer).
 - SLTF_GUARD_LOG: a file that gets 1 line for each denied call.
 - SLTF_SCRATCH: a temp folder outside the repository. Each node can read and write there (sample data).
+- SLTF_RUNNERS: the command prefixes of the project policy (`bash_runners_extra`), separated by "|". A single
+  command that starts with one of them skips the deny list of commands. The path and git rules still apply.
 
 Rules:
 - Read, Grep, Glob: the path is inside the worktree.
@@ -15,6 +17,7 @@ Rules:
   files (if the node has owned files), and not a locked file. A read-only node cannot write.
 - Bash: no background run (a node waits for each test run), no git write command, no install,
   no network tool, no path outside the worktree, and no redirect to a file that the node cannot write.
+  A runner of the project policy skips the deny list (for example the suite command through `wsl.exe -e`).
 The hook prints a deny decision as JSON. With no SLTF_WORKTREE it allows each call (not an SLTF node).
 """
 from __future__ import annotations
@@ -124,7 +127,10 @@ def check(tool: str, args: dict, cwd: str, env: dict) -> str | None:
         for m in re.finditer(r"\bgit\s+(?:-C\s+\S+\s+|-c\s+\S+\s+|--no-pager\s+)*([a-z][a-z-]*)", cmd):
             if m.group(1) not in GIT_READ:
                 return f"git {m.group(1)} is not allowed. The orchestrator makes each commit. No agent merges"
-        for rx, why in DENY_BASH:
+        runners = [r for r in env.get("SLTF_RUNNERS", "").split("|") if r]
+        runner = any(cmd.strip() == r or cmd.strip().startswith(r + " ") for r in runners) \
+            and not re.search(r"[;&|`\n]|\$\(", cmd)
+        for rx, why in [] if runner else DENY_BASH:
             if rx.search(cmd):
                 return f"{why}: {rx.search(cmd).group(0).strip()}"
         if any(float(s) > 30 for s in re.findall(r"\bsleep\s+(\d+(?:\.\d+)?)\b", cmd)):
