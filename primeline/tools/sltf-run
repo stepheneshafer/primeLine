@@ -3,12 +3,14 @@
 # Usage: primeline/tools/sltf-run <sltf command> [args]   (for example: sltf-run run inline_mcq)
 # - Unsets the Prime Agent variables of the calling session, because they break the pa-cli e2e tests.
 # - Sets the shared cargo target folder and 2 build jobs for the orchestrator suite and for each node.
+# - Builds 1 workspace crate at a time (rustc-one), so the suite stays below its 4G memory cap.
 for v in $(env | sed -n 's/^\(PRIME_AGENT_[A-Z0-9_]*\|RLM_[A-Z0-9_]*\|PI_[A-Z0-9_]*\)=.*/\1/p'); do
   unset "$v"
 done
 export PATH="$HOME/.cargo/bin:$PATH"
 export CARGO_TARGET_DIR="$HOME/work/primeLine/target"
 export CARGO_BUILD_JOBS=2
+export RUSTC_WORKSPACE_WRAPPER="$HOME/work/primeLine/primeline/tools/rustc-one"
 export PYTHONPATH="${SLTF_REPO:-/mnt/c/Users/buddy/orca/workspaces/STREAMLINE_FRAMEWORK/sltf}/sltf"
 cd "$HOME/work/primeLine" || exit 1
 exec python3 -B -m sltf_core "$@" --repo "$HOME/work/primeLine"

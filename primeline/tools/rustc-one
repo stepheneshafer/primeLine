@@ -1,0 +1,5 @@
+#!/bin/sh
+# rustc-one: 1 rustc at a time for the crates of the primeLine workspace (pa-*), for SLTF runs (RUSTC_WORKSPACE_WRAPPER in sltf-run).
+# 2 such rustc processes at once need more than the 4G scope of the suite (oom-kill in inline_mcq run 2, rounds 2 and 3).
+# Dependencies are not wrapped, so they still build in parallel.
+exec flock /tmp/sltf-rustc-one.lock "$@"
