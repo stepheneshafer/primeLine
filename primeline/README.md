@@ -30,6 +30,8 @@ If the merge has conflicts, it stops. Resolve them, commit, and run `pl update` 
 
 ## Feature steps
 
+A feature can go through SLTF (`.sltf/`, applied on 2026-12-30). Then SLTF makes the branch `sltf/<id>` and runs the nodes, and the feature record names the SLTF request. The steps below are the manual way.
+
 1. `git switch -c feat/<slug> primeline`.
 2. Write the feature record `primeline/features/<slug>.md`: the request in Stephen's words, the change, and the test.
 3. Change the code. Run the tests of each changed crate in a memory-capped scope:
