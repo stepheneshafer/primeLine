@@ -194,7 +194,7 @@
       "model": "sonnet"
     },
     "sltf-lane": {
-      "model": "sonnet"
+      "model": "opus"
     },
     "sltf-reviewer": {
       "model": "sonnet"
