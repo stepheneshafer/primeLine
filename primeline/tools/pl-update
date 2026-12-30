@@ -67,7 +67,7 @@ def main():
     p = argparse.ArgumentParser(prog="pl update")
     p.add_argument("--force", action="store_true", help="rebuild even if already current")
     a = p.parse_args()
-    run("git", "fetch", "--quiet", "--tags", "upstream")
+    run("git", "fetch", "--quiet", "--tags", "--force", "upstream")  # --force: upstream moves the tag `nightly`
     if out("git", "branch", "--show-current") != "primeline":
         sys.exit("pl-update: ~/work/primeLine is not on branch 'primeline'; switch to it first")
     if out("git", "status", "--porcelain", "--untracked-files=no"):
